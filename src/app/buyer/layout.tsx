@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import type { Profile } from "@/types/database";
+import { CartProvider, useCart } from "@/contexts/cart-context";
 
 const navItems = [
   {
@@ -44,11 +45,50 @@ const navItems = [
   },
 ];
 
-export default function BuyerLayout({
-  children,
+function CartBadge() {
+  const { cartCount } = useCart();
+  if (cartCount === 0) return null;
+  return (
+    <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center leading-none">
+      {cartCount > 99 ? "99+" : cartCount}
+    </span>
+  );
+}
+
+function NavItem({
+  item,
+  isActive,
+  onClick,
+  className,
 }: {
-  children: React.ReactNode;
+  item: (typeof navItems)[number];
+  isActive: boolean;
+  onClick?: () => void;
+  className?: string;
 }) {
+  const isCart = item.href === "/buyer/cart";
+  return (
+    <Link href={item.href} onClick={onClick}>
+      <span
+        className={cn(
+          "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
+          isActive
+            ? "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
+            : "text-muted-foreground hover:text-foreground hover:bg-accent",
+          className
+        )}
+      >
+        <span className="relative">
+          <item.icon className="h-4 w-4" />
+          {isCart && <CartBadge />}
+        </span>
+        {item.title}
+      </span>
+    </Link>
+  );
+}
+
+function BuyerLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
@@ -104,24 +144,13 @@ export default function BuyerLayout({
 
             {/* Desktop Nav */}
             <nav className="hidden md:flex items-center gap-1">
-              {navItems.map((item) => {
-                const isActive = pathname.startsWith(item.href);
-                return (
-                  <Link key={item.href} href={item.href}>
-                    <span
-                      className={cn(
-                        "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
-                        isActive
-                          ? "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
-                          : "text-muted-foreground hover:text-foreground hover:bg-accent"
-                      )}
-                    >
-                      <item.icon className="h-4 w-4" />
-                      {item.title}
-                    </span>
-                  </Link>
-                );
-              })}
+              {navItems.map((item) => (
+                <NavItem
+                  key={item.href}
+                  item={item}
+                  isActive={pathname.startsWith(item.href)}
+                />
+              ))}
             </nav>
           </div>
 
@@ -181,28 +210,15 @@ export default function BuyerLayout({
               />
               <SheetContent side="right" className="w-64">
                 <nav className="flex flex-col gap-1 mt-8">
-                  {navItems.map((item) => {
-                    const isActive = pathname.startsWith(item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                      >
-                        <span
-                          className={cn(
-                            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
-                            isActive
-                              ? "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
-                              : "text-muted-foreground hover:text-foreground hover:bg-accent"
-                          )}
-                        >
-                          <item.icon className="h-5 w-5" />
-                          {item.title}
-                        </span>
-                      </Link>
-                    );
-                  })}
+                  {navItems.map((item) => (
+                    <NavItem
+                      key={item.href}
+                      item={item}
+                      isActive={pathname.startsWith(item.href)}
+                      onClick={() => setOpen(false)}
+                      className="gap-3 rounded-xl px-3 py-2.5"
+                    />
+                  ))}
                 </nav>
               </SheetContent>
             </Sheet>
@@ -213,5 +229,17 @@ export default function BuyerLayout({
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 md:px-6 py-6">{children}</main>
     </div>
+  );
+}
+
+export default function BuyerLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <CartProvider>
+      <BuyerLayoutInner>{children}</BuyerLayoutInner>
+    </CartProvider>
   );
 }

@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { ProductImage } from "@/components/ui/product-image";
 import { ProductDialog } from "./product-dialog";
 import { DeleteProductDialog } from "./delete-product-dialog";
 import { Pencil, Package } from "lucide-react";
@@ -92,17 +93,14 @@ export function ProductsTable({ products }: ProductsTableProps) {
             <TableRow key={product.id}>
               <TableCell>
                 <div className="flex items-center gap-3">
-                  {product.image_url ? (
-                    <img
-                      src={product.image_url}
-                      alt={product.name}
-                      className="w-10 h-10 rounded-lg object-cover border"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
-                      <Package className="w-5 h-5 text-muted-foreground" />
-                    </div>
-                  )}
+                  <ProductImage
+                    src={product.image_url}
+                    alt={product.name}
+                    sizes="40px"
+                    wrapperClassName="h-10 w-10 shrink-0 rounded-lg border"
+                    fallbackClassName="bg-muted"
+                    iconClassName="h-5 w-5 text-muted-foreground"
+                  />
                   <div>
                     <p className="font-medium">{product.name}</p>
                     {product.description && (

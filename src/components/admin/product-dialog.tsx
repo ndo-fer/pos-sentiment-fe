@@ -2,6 +2,11 @@
 
 import React, { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  deleteProductImage,
+  uploadProductImage,
+  validateProductImageFile,
+} from "@/lib/supabase/product-images";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -17,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { ProductForm, getInitialFormData } from "./product-form";
 import type { ProductFormData } from "./product-form";
 import type { Product } from "@/types/database";
-import { Plus, Pencil } from "lucide-react";
+import { Plus } from "lucide-react";
 
 interface ProductDialogProps {
   product?: Product | null;
@@ -46,20 +51,48 @@ export function ProductDialog({ product, trigger }: ProductDialogProps) {
       toast.error("Nama produk wajib diisi");
       return;
     }
-    if (!formData.price || parseFloat(formData.price) < 0) {
+    const parsedPrice = Number.parseFloat(formData.price);
+    if (!formData.price || Number.isNaN(parsedPrice) || parsedPrice < 0) {
       toast.error("Harga harus valid");
       return;
     }
+    const parsedStock = Number.parseInt(formData.stock, 10);
+    if (!formData.stock || Number.isNaN(parsedStock) || parsedStock < 0) {
+      toast.error("Stok harus valid");
+      return;
+    }
+    if (formData.image_file) {
+      const imageValidationError = validateProductImageFile(formData.image_file);
+      if (imageValidationError) {
+        toast.error(imageValidationError);
+        return;
+      }
+    }
 
     setLoading(true);
+    let uploadedImageUrl: string | null = null;
+
     try {
+      if (formData.image_file) {
+        const uploadResult = await uploadProductImage(
+          supabase,
+          formData.image_file,
+          formData.name
+        );
+        uploadedImageUrl = uploadResult.publicUrl;
+      }
+
+      const nextImageUrl =
+        uploadedImageUrl ??
+        (formData.remove_image ? null : formData.image_url.trim() || null);
+
       const payload = {
         name: formData.name.trim(),
         description: formData.description.trim() || null,
-        price: parseFloat(formData.price),
-        stock: parseInt(formData.stock) || 0,
+        price: parsedPrice,
+        stock: parsedStock,
         category: formData.category || null,
-        image_url: formData.image_url.trim() || null,
+        image_url: nextImageUrl,
       };
 
       if (isEdit && product) {
@@ -75,9 +108,25 @@ export function ProductDialog({ product, trigger }: ProductDialogProps) {
         toast.success("Produk berhasil ditambahkan");
       }
 
+      if (isEdit && product?.image_url && product.image_url !== nextImageUrl) {
+        try {
+          await deleteProductImage(supabase, product.image_url);
+        } catch (cleanupError) {
+          console.error("Failed to clean up previous product image", cleanupError);
+        }
+      }
+
       setOpen(false);
       router.refresh();
     } catch (err: unknown) {
+      if (uploadedImageUrl) {
+        try {
+          await deleteProductImage(supabase, uploadedImageUrl);
+        } catch (cleanupError) {
+          console.error("Failed to clean up uploaded product image", cleanupError);
+        }
+      }
+
       toast.error(
         err instanceof Error ? err.message : "Terjadi kesalahan"
       );
@@ -98,7 +147,7 @@ export function ProductDialog({ product, trigger }: ProductDialogProps) {
           )
         }
       />
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
             {isEdit ? "Edit Produk" : "Tambah Produk Baru"}
@@ -111,7 +160,7 @@ export function ProductDialog({ product, trigger }: ProductDialogProps) {
         </DialogHeader>
 
         <ProductForm
-          initialData={product}
+          key={`${product?.id ?? "new"}-${open ? "open" : "closed"}`}
           formData={formData}
           onFormChange={setFormData}
         />

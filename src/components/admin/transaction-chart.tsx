@@ -86,13 +86,3 @@ export function TransactionChart({ data }: TransactionChartProps) {
     </div>
   );
 }
-
-export function buildStatusData(
-  counts: Record<string, number>
-): StatusData[] {
-  return [
-    { name: "pending", value: counts.pending || 0, label: "Menunggu" },
-    { name: "accepted", value: counts.accepted || 0, label: "Diterima" },
-    { name: "rejected", value: counts.rejected || 0, label: "Ditolak" },
-  ];
-}

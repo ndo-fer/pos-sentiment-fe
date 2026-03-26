@@ -7,7 +7,7 @@ import {
   Package,
   Users,
 } from "lucide-react";
-import { TransactionChart, buildStatusData } from "@/components/admin/transaction-chart";
+import { TransactionChart } from "@/components/admin/transaction-chart";
 
 function formatRupiah(value: number) {
   return new Intl.NumberFormat("id-ID", {
@@ -37,6 +37,14 @@ const statusLabel: Record<string, string> = {
   accepted: "Diterima",
   rejected: "Ditolak",
 };
+
+function buildStatusData(counts: Record<string, number>) {
+  return [
+    { name: "pending", value: counts.pending || 0, label: "Menunggu" },
+    { name: "accepted", value: counts.accepted || 0, label: "Diterima" },
+    { name: "rejected", value: counts.rejected || 0, label: "Ditolak" },
+  ];
+}
 
 export default async function AdminDashboardPage() {
   const supabase = await createClient();

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { deleteProductImage } from "@/lib/supabase/product-images";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -39,6 +40,15 @@ export function DeleteProductDialog({
         .delete()
         .eq("id", product.id);
       if (error) throw error;
+
+      if (product.image_url) {
+        try {
+          await deleteProductImage(supabase, product.image_url);
+        } catch (cleanupError) {
+          console.error("Failed to clean up deleted product image", cleanupError);
+        }
+      }
+
       toast.success("Produk berhasil dihapus");
       setOpen(false);
       router.refresh();

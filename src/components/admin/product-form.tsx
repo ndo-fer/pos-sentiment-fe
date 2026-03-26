@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ProductImage } from "@/components/ui/product-image";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -29,21 +31,44 @@ export type ProductFormData = {
   stock: string;
   category: string;
   image_url: string;
+  image_file: File | null;
+  remove_image: boolean;
 };
 
 interface ProductFormProps {
-  initialData?: Product | null;
   formData: ProductFormData;
   onFormChange: (data: ProductFormData) => void;
 }
 
-export function ProductForm({
-  formData,
-  onFormChange,
-}: ProductFormProps) {
+export function ProductForm({ formData, onFormChange }: ProductFormProps) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
   const updateField = (field: keyof ProductFormData, value: string) => {
     onFormChange({ ...formData, [field]: value });
   };
+
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    setPreviewUrl(file ? URL.createObjectURL(file) : null);
+    onFormChange({ ...formData, image_file: file });
+    event.target.value = "";
+  };
+
+  const displayedImageUrl =
+    previewUrl ?? (!formData.remove_image ? formData.image_url : null);
+  const hasExistingImage = Boolean(formData.image_url);
 
   return (
     <div className="grid gap-4 py-2">
@@ -113,13 +138,87 @@ export function ProductForm({
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="image_url">URL Gambar</Label>
+        <Label htmlFor="image_upload">Gambar Produk</Label>
         <Input
-          id="image_url"
-          placeholder="https://example.com/image.jpg"
-          value={formData.image_url}
-          onChange={(e) => updateField("image_url", e.target.value)}
+          id="image_upload"
+          type="file"
+          accept="image/*"
+          onChange={handleImageChange}
         />
+
+        <p className="text-xs text-muted-foreground">
+          Upload file gambar maksimal 5 MB.
+        </p>
+
+        {formData.image_file ? (
+          <p className="text-xs text-muted-foreground">
+            File terpilih: {formData.image_file.name}
+          </p>
+        ) : hasExistingImage ? (
+          <p className="text-xs text-muted-foreground">
+            {formData.remove_image
+              ? "Gambar saat ini akan dihapus setelah disimpan."
+              : "Gambar saat ini tetap digunakan jika tidak diganti."}
+          </p>
+        ) : null}
+
+        {displayedImageUrl ? (
+          <div className="space-y-3 rounded-lg border border-dashed p-3">
+            <div className="relative h-40 overflow-hidden rounded-md">
+              <ProductImage
+                src={displayedImageUrl}
+                alt={formData.name || "Preview gambar produk"}
+                sizes="(max-width: 768px) 100vw, 320px"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {formData.image_file ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (previewUrl) {
+                      URL.revokeObjectURL(previewUrl);
+                    }
+                    setPreviewUrl(null);
+                    onFormChange({ ...formData, image_file: null });
+                  }}
+                >
+                  Batalkan File
+                </Button>
+              ) : hasExistingImage ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    onFormChange({
+                      ...formData,
+                      remove_image: !formData.remove_image,
+                    })
+                  }
+                >
+                  {formData.remove_image
+                    ? "Gunakan Gambar Lama"
+                    : "Hapus Gambar"}
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        ) : hasExistingImage && formData.remove_image ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="w-fit"
+            onClick={() =>
+              onFormChange({ ...formData, remove_image: false })
+            }
+          >
+            Gunakan Gambar Lama
+          </Button>
+        ) : null}
       </div>
     </div>
   );
@@ -133,5 +232,7 @@ export function getInitialFormData(product?: Product | null): ProductFormData {
     stock: product?.stock?.toString() ?? "0",
     category: product?.category ?? "",
     image_url: product?.image_url ?? "",
+    image_file: null,
+    remove_image: false,
   };
 }

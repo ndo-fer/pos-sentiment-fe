@@ -12,6 +12,7 @@ import {
   Package,
   ArrowRightLeft,
   MessageSquareText,
+  MessageCircle,
   LogOut,
   Menu,
   ShoppingBag,
@@ -38,6 +39,11 @@ const navItems = [
     title: "Sentimen",
     href: "/admin/sentiment",
     icon: MessageSquareText,
+  },
+  {
+    title: "Ulasan",
+    href: "/admin/reviews",
+    icon: MessageCircle,
   },
 ];
 
