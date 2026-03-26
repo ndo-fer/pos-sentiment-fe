@@ -25,11 +25,16 @@ import type { Product } from "@/types/database";
 import { Plus } from "lucide-react";
 
 interface ProductDialogProps {
+  categories: string[];
   product?: Product | null;
   trigger?: React.ReactElement;
 }
 
-export function ProductDialog({ product, trigger }: ProductDialogProps) {
+export function ProductDialog({
+  categories,
+  product,
+  trigger,
+}: ProductDialogProps) {
   const isEdit = !!product;
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -160,6 +165,7 @@ export function ProductDialog({ product, trigger }: ProductDialogProps) {
         </DialogHeader>
 
         <ProductForm
+          categories={categories}
           key={`${product?.id ?? "new"}-${open ? "open" : "closed"}`}
           formData={formData}
           onFormChange={setFormData}

@@ -40,9 +40,9 @@ export default async function BuyerProductsPage({
   const [{ data: products, error, count }, categoriesRes] = await Promise.all([
     query.range(from, to),
     supabase
-      .from("products")
-      .select("category")
-      .eq("is_active", true),
+      .from("product_categories")
+      .select("name")
+      .order("name", { ascending: true }),
   ]);
 
   if (error) {
@@ -55,13 +55,9 @@ export default async function BuyerProductsPage({
     );
   }
 
-  const categoryOptions = Array.from(
-    new Set(
-      (categoriesRes.data ?? [])
-        .map((product) => product.category)
-        .filter((category): category is string => Boolean(category))
-    )
-  ).sort((a, b) => a.localeCompare(b, "id-ID"));
+  const categoryOptions = (categoriesRes.data ?? [])
+    .map((category) => category.name)
+    .filter((category): category is string => Boolean(category));
 
   const totalCount = count ?? 0;
   const productItems = products ?? [];

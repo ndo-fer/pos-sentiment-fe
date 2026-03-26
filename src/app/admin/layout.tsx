@@ -10,12 +10,14 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   LayoutDashboard,
   Package,
+  FolderTree,
   ArrowRightLeft,
   MessageSquareText,
   MessageCircle,
   LogOut,
   Menu,
   ShoppingBag,
+  UserRound,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -29,6 +31,11 @@ const navItems = [
     title: "Produk",
     href: "/admin/products",
     icon: Package,
+  },
+  {
+    title: "Kategori",
+    href: "/admin/categories",
+    icon: FolderTree,
   },
   {
     title: "Transaksi",
@@ -50,6 +57,7 @@ const navItems = [
 function SidebarContent({ pathname }: { pathname: string }) {
   const router = useRouter();
   const supabase = createClient();
+  const isProfilePage = pathname.startsWith("/admin/profile");
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -94,8 +102,21 @@ function SidebarContent({ pathname }: { pathname: string }) {
 
       <Separator />
 
-      {/* Logout */}
-      <div className="p-3">
+      <div className="space-y-1 p-3">
+        <Link href="/admin/profile">
+          <span
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
+              isProfilePage
+                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25"
+                : "text-muted-foreground hover:text-foreground hover:bg-accent"
+            )}
+          >
+            <UserRound className="h-5 w-5" />
+            Profil
+          </span>
+        </Link>
+
         <Button
           variant="ghost"
           className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive"

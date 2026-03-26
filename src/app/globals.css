@@ -120,6 +120,9 @@
   * {
     @apply border-border outline-ring/50;
   }
+  a[href] {
+    @apply cursor-pointer;
+  }
   body {
     @apply bg-background text-foreground;
   }

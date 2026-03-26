@@ -41,6 +41,8 @@ export function ProductCatalog({
   const [search, setSearch] = useState(searchQuery);
   const [category, setCategory] = useState(categoryFilter);
   const { addToCart } = useCart();
+  const selectedCategoryLabel =
+    category === "all" ? "Semua Kategori" : category;
 
   const updateFilters = (nextSearch: string, nextCategory: string) => {
     startTransition(() => {
@@ -113,7 +115,9 @@ export function ProductCatalog({
         </div>
         <Select value={category} onValueChange={handleCategoryChange}>
           <SelectTrigger className="w-full sm:w-48">
-            <SelectValue placeholder="Semua Kategori" />
+            <SelectValue placeholder="Semua Kategori">
+              {selectedCategoryLabel}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Semua Kategori</SelectItem>

@@ -91,7 +91,7 @@ function NavItem({
 function BuyerLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const [profile, setProfile] = useState<Profile | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -109,8 +109,22 @@ function BuyerLayoutInner({ children }: { children: React.ReactNode }) {
         if (data) setProfile(data);
       }
     };
-    fetchProfile();
-  }, [supabase]);
+    void fetchProfile();
+  }, [pathname, supabase]);
+
+  useEffect(() => {
+    const handleProfileUpdated = (event: Event) => {
+      const { detail } = event as CustomEvent<Profile>;
+      if (detail) {
+        setProfile(detail);
+      }
+    };
+
+    window.addEventListener("profile-updated", handleProfileUpdated);
+    return () => {
+      window.removeEventListener("profile-updated", handleProfileUpdated);
+    };
+  }, []);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -184,7 +198,10 @@ function BuyerLayoutInner({ children }: { children: React.ReactNode }) {
                   </div>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="gap-2" disabled>
+                <DropdownMenuItem
+                  className="gap-2 cursor-pointer"
+                  onClick={() => router.push("/buyer/profile")}
+                >
                   <User className="h-4 w-4" />
                   Profil
                 </DropdownMenuItem>

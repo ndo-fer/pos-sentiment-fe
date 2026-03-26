@@ -21,11 +21,17 @@ export default async function AdminProductsPage({
   const page = parsePageParam(getSearchParam(params, "page"));
   const { from, to } = getPaginationRange(page, PAGE_SIZE);
   const supabase = await createClient();
-  const { data: products, error, count } = await supabase
-    .from("products")
-    .select("*", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(from, to);
+  const [{ data: products, error, count }, { data: categories }] = await Promise.all([
+    supabase
+      .from("products")
+      .select("*", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(from, to),
+    supabase
+      .from("product_categories")
+      .select("name")
+      .order("name", { ascending: true }),
+  ]);
 
   if (error) {
     return (
@@ -37,6 +43,7 @@ export default async function AdminProductsPage({
 
   const totalCount = count ?? 0;
   const productItems = products ?? [];
+  const categoryOptions = (categories ?? []).map((category) => category.name);
 
   return (
     <div className="space-y-6">
@@ -47,10 +54,10 @@ export default async function AdminProductsPage({
             {totalCount} produk terdaftar
           </p>
         </div>
-        <ProductDialog />
+        <ProductDialog categories={categoryOptions} />
       </div>
 
-      <ProductsTable products={productItems} />
+      <ProductsTable categories={categoryOptions} products={productItems} />
 
       <PaginationControls
         pathname="/admin/products"

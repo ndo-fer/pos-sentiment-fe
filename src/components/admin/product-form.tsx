@@ -15,14 +15,8 @@ import {
 } from "@/components/ui/select";
 import type { Product } from "@/types/database";
 
-const CATEGORIES = [
-  "Makanan",
-  "Minuman",
-  "Snack",
-  "Elektronik",
-  "Pakaian",
-  "Lainnya",
-];
+const NO_CATEGORY_VALUE = "__none__";
+const NO_CATEGORY_LABEL = "Tanpa Kategori";
 
 export type ProductFormData = {
   name: string;
@@ -36,12 +30,20 @@ export type ProductFormData = {
 };
 
 interface ProductFormProps {
+  categories: string[];
   formData: ProductFormData;
   onFormChange: (data: ProductFormData) => void;
 }
 
-export function ProductForm({ formData, onFormChange }: ProductFormProps) {
+export function ProductForm({
+  categories,
+  formData,
+  onFormChange,
+}: ProductFormProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const categoryOptions = Array.from(
+    new Set(formData.category ? [formData.category, ...categories] : categories)
+  );
 
   useEffect(() => {
     return () => {
@@ -121,20 +123,33 @@ export function ProductForm({ formData, onFormChange }: ProductFormProps) {
       <div className="grid gap-2">
         <Label>Kategori</Label>
         <Select
-          value={formData.category}
-          onValueChange={(val) => updateField("category", val as string)}
+          value={formData.category || NO_CATEGORY_VALUE}
+          onValueChange={(value) =>
+            updateField(
+              "category",
+              !value || value === NO_CATEGORY_VALUE ? "" : value
+            )
+          }
         >
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="Pilih kategori" />
+            <SelectValue>
+              {formData.category || NO_CATEGORY_LABEL}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {CATEGORIES.map((cat) => (
+            <SelectItem value={NO_CATEGORY_VALUE}>{NO_CATEGORY_LABEL}</SelectItem>
+            {categoryOptions.map((cat) => (
               <SelectItem key={cat} value={cat}>
                 {cat}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        {categories.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            Belum ada kategori master. Produk tetap bisa disimpan tanpa kategori.
+          </p>
+        ) : null}
       </div>
 
       <div className="grid gap-2">

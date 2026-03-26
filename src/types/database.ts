@@ -36,6 +36,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      product_categories: {
+        Row: {
+          name: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          name: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          name?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       products: {
         Row: {
           id: string;
@@ -77,6 +95,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "products_category_fkey";
+            columns: ["category"];
+            isOneToOne: false;
+            referencedRelation: "product_categories";
+            referencedColumns: ["name"];
+          },
           {
             foreignKeyName: "products_created_by_fkey";
             columns: ["created_by"];
@@ -242,6 +267,7 @@ export type Database = {
 
 // Convenience types
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+export type ProductCategory = Database["public"]["Tables"]["product_categories"]["Row"];
 export type Product = Database["public"]["Tables"]["products"]["Row"];
 export type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 export type TransactionItem = Database["public"]["Tables"]["transaction_items"]["Row"];

@@ -31,10 +31,11 @@ function formatRupiah(value: number) {
 }
 
 interface ProductsTableProps {
+  categories: string[];
   products: Product[];
 }
 
-export function ProductsTable({ products }: ProductsTableProps) {
+export function ProductsTable({ categories, products }: ProductsTableProps) {
   const router = useRouter();
   const supabase = createClient();
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -70,7 +71,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
         <p className="text-muted-foreground text-sm mb-4">
           Mulai dengan menambahkan produk pertama Anda.
         </p>
-        <ProductDialog />
+        <ProductDialog categories={categories} />
       </div>
     );
   }
@@ -145,6 +146,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
               <TableCell className="text-right">
                 <div className="flex items-center justify-end gap-1">
                   <ProductDialog
+                    categories={categories}
                     product={product}
                     trigger={
                       <Button variant="ghost" size="icon-sm">
