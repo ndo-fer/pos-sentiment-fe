@@ -105,7 +105,7 @@ export function ProductsTable({ categories, products }: ProductsTableProps) {
                   <div>
                     <p className="font-medium">{product.name}</p>
                     {product.description && (
-                      <p className="text-xs text-muted-foreground line-clamp-1 max-w-[200px]">
+                      <p className="text-xs text-muted-foreground overflow-hidden text-ellipsis whitespace-nowrap max-w-[200px]">
                         {product.description}
                       </p>
                     )}
