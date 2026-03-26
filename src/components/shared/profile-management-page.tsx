@@ -223,8 +223,7 @@ export function ProfileManagementPage() {
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Kelola Profil</h1>
         <p className="text-sm text-muted-foreground">
-          Ubah informasi akun dan password Anda. Foto profil belum digunakan di
-          aplikasi ini.
+          Ubah informasi akun dan password Anda.
         </p>
       </div>
 
