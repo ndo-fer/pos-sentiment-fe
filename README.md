@@ -27,10 +27,10 @@ Install these first:
 2. **Node.js 20 or newer**
    Download: [https://nodejs.org/](https://nodejs.org/)
 3. **A Supabase cloud project**
-   Set up the backend first using [pos-sentiment-be/README.md](/Users/macbook/Alga/Work/Others/pos-sentiment/pos-sentiment-be/README.md)
+   Set up the backend first using [pos-sentiment-be README](https://github.com/ndo-fer/pos-sentiment-be/blob/main/README.md)
 4. **An ML app URL**
    Use either:
-   - your local ML app from [pos-sentiment-ml/README.md](/Users/macbook/Alga/Work/Others/pos-sentiment/pos-sentiment-ml/README.md)
+   - your local ML app from [pos-sentiment-ml README](https://github.com/ndo-fer/pos-sentiment-ml/blob/main/README.md)
    - or your deployed Hugging Face Space URL
 5. **A Vercel account** if you want to deploy online
    Sign up: [https://vercel.com/signup](https://vercel.com/signup)
@@ -86,7 +86,7 @@ Use this if you want:
 - frontend on your computer
 - ML on your computer
 
-In that case, first start the ML app from [pos-sentiment-ml/README.md](/Users/macbook/Alga/Work/Others/pos-sentiment/pos-sentiment-ml/README.md).
+In that case, first start the ML app from [pos-sentiment-ml README](https://github.com/ndo-fer/pos-sentiment-ml/blob/main/README.md).
 
 The frontend should use:
 
@@ -189,7 +189,7 @@ New accounts created from the frontend are normal buyer accounts.
 
 If you want to access the admin pages, follow the admin step in:
 
-- [pos-sentiment-be/README.md](/Users/macbook/Alga/Work/Others/pos-sentiment/pos-sentiment-be/README.md)
+- [pos-sentiment-be README](https://github.com/ndo-fer/pos-sentiment-be/blob/main/README.md)
 
 That README shows how to promote your account to `admin` in Supabase.
 
